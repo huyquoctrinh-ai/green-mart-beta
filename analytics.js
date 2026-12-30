@@ -23,10 +23,11 @@ function load(){
  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
  gtag('js',new Date());
  let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch{}
- gtag('config',ID,{send_page_view:false,page_location:base,page_referrer:ref,page_title:'Green Mart Beta',allow_google_signals:false,allow_ad_personalization_signals:false,cookie_path:'/green-mart-beta/',cookie_expires:7776000});
+ gtag('set',{page_location:base,page_referrer:ref,page_title:'Green Mart Beta'});
+ gtag('config',ID,{send_page_view:true,page_location:base,page_referrer:ref,page_title:'Green Mart Beta',allow_google_signals:false,allow_ad_personalization_signals:false,cookie_path:'/green-mart-beta/',cookie_expires:7776000});
  const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;s.referrerPolicy='no-referrer';document.head.append(s);
  }else gtag('consent','update',{analytics_storage:'granted'});
- if(!viewed){viewed=true;gtag('event','page_view',{page_location:base,page_title:'Green Mart Beta',beta_mode:'demo'})}
+ if(!viewed){viewed=true;gtag('event','beta_visit',{page_location:base,page_title:'Green Mart Beta',beta_mode:'demo'})}
  }catch{}
 }
 function track(name,id){
