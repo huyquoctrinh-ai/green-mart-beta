@@ -29,7 +29,7 @@ function validOrder(o){
 }
 function read(){try{const raw=localStorage.getItem(K);if(raw===null)return null;const parsed=JSON.parse(raw);if(!validOrder(parsed))throw Error('invalid');return parsed}catch{storageIssue='Không thể đọc hồ sơ thử đã lưu (dữ liệu hỏng hoặc bị chặn). Hãy dùng nút xóa hồ sơ thử bị lỗi để khôi phục.';return null}}
 order=read();
-function err(s){$('order-error').textContent=s}
+function err(s){$('order-error').textContent=s;if(s)window.GMAnalytics?.track('beta_order_validation_error')}
 function resetError(){err('');$('order-copy-result').replaceChildren()}
 function totals(q){const sub=q.lines.reduce((n,l)=>n+lineTotal(l),0);return {sub,fee:q.fee,total:sub+q.fee}}
 function refLine(l){const p=find(l.id);return displayName(l.id)+' ['+l.id+'] · '+l.qty+' × '+unitOf(l.id)+(p.name?' · '+fmt(p)+' tham khảo':' · cần báo giá')}
@@ -47,7 +47,7 @@ function commit(next){
  next.rev=(order?.rev||0)+1;
  if(!validOrder(next)){err('Dữ liệu yêu cầu không hợp lệ. Không lưu thay đổi.');return false}
  try{localStorage.setItem(K,JSON.stringify(next))}catch{err('Không thể lưu hồ sơ trên thiết bị. Chưa thực hiện thay đổi.');return false}
- order=next;cancelPending=false;render();syncBasket();return true;
+ const previous=order?.state;order=next;cancelPending=false;render();syncBasket();if(previous!==next.state){const events={request:'beta_request_created',quoted:'beta_quote_sent',revision:'beta_quote_revision',accepted:'beta_quote_accepted',confirmed:'beta_payment_guided',completed:'beta_order_completed',cancelled:'beta_order_cancelled'};window.GMAnalytics?.track(events[next.state])}return true;
 }
 function change(expected,who,message,mutate){
  if(!order||!expected.includes(order.state)){err('Trạng thái đã thay đổi; thao tác không còn hợp lệ.');return false}
@@ -57,7 +57,7 @@ function change(expected,who,message,mutate){
 function archived(){try{const h=JSON.parse(localStorage.getItem(AK)||'[]');return Array.isArray(h)?h.filter(x=>validOrder(x)&&closed(x)):[]}catch{return []}}
 function syncBasket(){const b=$('order-start');if(!b)return;b.disabled=!cart.length&&!order&&!storageIssue&&!archived().length;b.textContent=order?'Xem hồ sơ thử · '+states[order.state]:'Thử quy trình đặt hàng';}
 const origRender=renderBasket;renderBasket=function(){origRender();syncBasket()};syncBasket();
-function openOrder(){closeBasket();role='customer';cancelPending=false;render();if(!$('order-dialog').open)$('order-dialog').showModal()}
+function openOrder(){closeBasket();role='customer';cancelPending=false;render();if(!$('order-dialog').open){$('order-dialog').showModal();window.GMAnalytics?.track('beta_checkout_open')}}
 function linesHTML(lines){return lines.map(l=>'<div class="order-line"><div><b>'+esc(displayName(l.id))+'</b><small>'+esc(l.id+' · '+unitOf(l.id))+'</small></div><div class="order-right"><b>'+l.qty+' ×</b><small>'+esc(find(l.id).name?fmt(find(l.id)):'Cần báo giá')+'</small></div></div>').join('')}
 function quoteHTML(q){const t=totals(q);return '<h3>Báo giá thử #'+q.number+'</h3>'+q.lines.map((l,i)=>'<div class="order-line"><div><b>'+esc(displayName(l.id))+'</b><small>'+esc(l.id+' · yêu cầu '+order.lines[i].qty+' × '+unitOf(l.id))+'</small><small>'+esc(l.qty?l.qty+' × '+unitOf(l.id)+' · '+money(l.price)+' / '+unitOf(l.id):'Không cung cấp / hết hàng')+'</small></div><div class="order-right"><b>'+esc(l.qty?money(lineTotal(l)):'0 đ')+'</b>'+(l.qty!==order.lines[i].qty?'<small>Đã đổi SL</small>':'')+'</div></div>').join('')+'<div class="order-total"><div><span>Tiền hàng</span><b>'+esc(money(t.sub))+'</b></div><div><span>Phí giao</span><b>'+esc(money(t.fee))+'</b></div><div><span>Tổng báo giá thử</span><strong id="order-grand-total">'+esc(money(t.total))+'</strong></div><small>Không phải hóa đơn hoặc yêu cầu trả tiền thật.</small></div><p class="order-message">'+esc(q.note||'Không có ghi chú thêm')+'</p><p class="order-muted">Hiệu lực thử đến '+esc(new Date(q.expires).toLocaleString('vi-VN'))+'.</p>'}
 function button(id,text,cls='btn'){return '<button type="button" id="'+id+'" class="'+cls+'">'+esc(text)+'</button>'}

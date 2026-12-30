@@ -26,7 +26,7 @@ $f('fb-generate').onclick=()=>{
  if(!$f('fb-consent').checked){status('Hãy kiểm tra và xác nhận không có dữ liệu riêng tư.');return}
  reportId='GM-BETA-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
  report=['BÁO LỖI THỬ NGHIỆM GREEN MART — KHÔNG PHẢI ĐƠN HÀNG',reportId,'Phiên bản: '+cfg.version,'Thời điểm: '+new Date().toISOString(),'Bước: '+step,'Mức ảnh hưởng: '+severity,'','Các bước tái hiện:',steps,'','Kết quả thực tế:',actual,'','Kết quả mong muốn:',expected,...($f('fb-device').checked?['','Thiết bị (tự nguyện): '+coarseDevice()]:[])].join('\n');
- $f('fb-preview').value=report;$f('fb-output').hidden=false;status('Đã tạo báo cáo '+reportId+'. Chưa gửi đi nơi nào.',true);
+ $f('fb-preview').value=report;$f('fb-output').hidden=false;window.GMAnalytics?.track('beta_feedback_created');status('Đã tạo báo cáo '+reportId+'. Chưa gửi đi nơi nào.',true);
 };
 $f('fb-copy').onclick=async()=>{if(!report)return;try{await navigator.clipboard.writeText(report);status('Đã sao chép báo cáo. Chưa gửi đi.',true)}catch{$f('fb-preview').focus();$f('fb-preview').select();status('Trình duyệt không cho sao chép tự động. Hãy chọn sao chép nội dung đã bôi đen hoặc tải file.',true)}};
 $f('fb-download').onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob(['\ufeff'+report],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=reportId+'.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);status('Đã yêu cầu tải báo cáo. Chưa gửi đi.',true)};
