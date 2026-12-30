@@ -1,0 +1,13 @@
+name: Báo lỗi Green Mart Beta
+description: Báo lỗi hoặc góp ý bản mô phỏng, không gửi thông tin riêng tư.
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: "Chỉ ghi dữ liệu thử. Không nhập tên, số điện thoại, địa chỉ, tài khoản, thông tin thanh toán hoặc ảnh chứa dữ liệu riêng tư. Issue này có thể công khai."
+  - type: textarea
+    id: report
+    attributes:
+      label: Báo cáo lỗi (dán nội dung từ nút Báo lỗi hoặc mô tả bước, thực tế, mong muốn, phiên bản)
+    validations:
+      required: true
