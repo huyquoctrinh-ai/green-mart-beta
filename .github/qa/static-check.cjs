@@ -12,6 +12,7 @@ check(d.products.length===72,'72 SKU');check(d.album.length===104,'104 album');c
 let refs=0;function walk(x){if(typeof x==='string'&&/^assets\//.test(x)){refs++;check(fileSet.has(x),'Missing data asset '+x)}else if(x&&typeof x==='object')Object.values(x).forEach(walk)}walk(d);
 for(const v of d.localVideos){if(fileSet.has(v.src)){const hash=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,v.src))).digest('hex');check(hash===v.web_sha256,'Video hash '+v.id)}}
 for(const v of d.reels)check(fileSet.has('assets/reels/REEL_'+v.id+'.jpg'),'Missing poster '+v.id);
-check(/V0\.7\.1/.test(html)&&/V0\.7\.1-BETA/.test(text('beta-config.js'))&&/V0\.7\.1/.test(text('README.md')),'Version V0.7.1');
+check(/V0\.7\.2/.test(html)&&/V0\.7\.2-BETA/.test(text('beta-config.js'))&&/V0\.7\.2/.test(text('README.md')),'Version V0.7.2');
+check(/id="nho-2027"/.test(html)&&/data-detail="GM003"/.test(html)&&fileSet.has('assets/products/GM003.jpg'),'New Year campaign references');
 check(!/<form\b[^>]*\baction\s*=/i.test(html),'No real form submission');check(/Content-Security-Policy/.test(html),'Candidate meta CSP (partial only)');
 console.log(JSON.stringify({files:files.length,scriptRefs:scripts,assetRefs:refs,sku:d.products.length,localVideos:d.localVideos.length,failures:errs},null,2));if(errs.length)process.exitCode=1;
